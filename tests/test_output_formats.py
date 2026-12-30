@@ -284,6 +284,32 @@ async def test_shared_and_format_visibility(report):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("state", ["open", "merged"])
+async def test_changes_sort_by_author(state):
+    from mtng.sections import collect_sections
+
+    section = {"type": "changes", "repositories": ["project"], "state": state}
+    spec = Spec.model_validate(
+        {
+            "repositories": {"project": {"name": "org/project"}},
+            "sections": [section, {**section, "sort_by": "author"}],
+        }
+    )
+    bob = User(login="Bob", html_url="https://example.org/Bob")
+    prs = [request(1, user=bob), request(2), request(3, user=bob)]
+    forge = FakeForge(**{f"{state}_prs": prs})
+    data = await collect_sections(spec, START, END, {("github", "github.com"): forge})
+    doc = prepare_report(spec, data, START, END)
+    orders = [
+        [item.number for item in block.items]
+        for part in doc.sections
+        for block in part.blocks
+        if isinstance(block, ItemList)
+    ]
+    assert orders == [[1, 2, 3], [2, 1, 3]]
+
+
+@pytest.mark.asyncio
 async def test_explicit_sections_agenda_and_overrides():
     from mtng.sections import collect_sections
 
