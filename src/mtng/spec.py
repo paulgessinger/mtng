@@ -488,6 +488,7 @@ class ChangesSection(RepositorySection):
     state: Literal["merged", "open"] = "merged"
     release: str | None = None
     group_by: Literal["none", "category"] = "none"
+    sort_by: Literal["default", "author"] = "default"
     drafts: Literal["include", "exclude", "only"] | None = None
     summary: bool = True
     llm_summary: bool | Literal["new"] | None = pydantic.Field(

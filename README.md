@@ -184,6 +184,11 @@ uses both native draft state and the repository's optional `wip_label`. Legacy
 sections accept the same `drafts` option, defaulting to `"include"`; issues are
 never drafts, so `"only"` keeps just draft PRs there.
 
+Set `sort_by = "author"` in a `changes` section to sort open or merged PRs/MRs
+by author login, ignoring case. Sorting applies within each category and leaves
+the usual order intact for each author's changes. Omit `sort_by` or set it to
+`"default"` to keep the existing order.
+
 Merged changes and statistics can set `release = "v1.2.3"` locally. CLI `--release`
 is their fallback; it does not suppress other explicit sections. `--since` is
 required for period-based merged/statistics sections and for issues/stale sections.

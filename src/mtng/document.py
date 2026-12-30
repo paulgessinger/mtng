@@ -5,7 +5,13 @@ from datetime import datetime
 from typing import Literal
 
 from mtng.models import IssueBase
-from mtng.spec import DEFAULT_FRAME_TITLES, Presentation, Repository, Spec
+from mtng.spec import (
+    DEFAULT_FRAME_TITLES,
+    ChangesSection,
+    Presentation,
+    Repository,
+    Spec,
+)
 from mtng.stats import ReleaseStats
 
 
@@ -176,6 +182,9 @@ def prepare_report(
             values = sorted(values, key=lambda item: item.closed_at or item.updated_at)
         else:
             values = list(values)
+        if isinstance(section, ChangesSection) and section.sort_by == "author":
+            # Stable sort preserves the usual ordering within each author.
+            values.sort(key=lambda item: item.user.login.casefold())
         add(
             repo,
             section,
